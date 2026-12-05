@@ -8,6 +8,10 @@ clarification. `package.json`'s `version` is the single source of truth.
 
 ## [Unreleased]
 
+### Changed
+- Starting a project and Cloudflare carry two details from the workshop's old CONVENTIONS.md:
+  why `new-project` cannot connect a repo itself, and the per-PR preview alias.
+
 ## [1.0.1] — 2026-12-05
 
 The fleet check stops asking for links that cannot exist.

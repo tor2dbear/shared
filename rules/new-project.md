@@ -18,9 +18,11 @@ Run it with `--dry-run` first; `--help` lists the flags (`--color`, `--dir`, `--
 6. Prints the Cloudflare *Import a repository* settings ([cloudflare.md](cloudflare.md)).
 
 It does not deploy: a Worker deployed from the command line is not connected to the repo, so
-nothing would build on push and there would be no previews. Connecting needs one dashboard visit,
-which the import spends on creating the Worker, deploying, claiming the domain and turning on
-branch builds together.
+nothing would build on push and there would be no previews. Connecting a repo needs Cloudflare's
+GitHub App — an OAuth install that cannot be automated headlessly — so one dashboard visit per
+project is unavoidable. The import spends it well: it creates the Worker, deploys, claims the
+custom domain from `routes` and turns on branch builds together. What is left by hand afterwards:
+that import, and merging the two pull requests `new-project` opened.
 
 ## A project is set up when it has
 

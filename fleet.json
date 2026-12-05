@@ -1,29 +1,29 @@
 {
-  "$comment": "The public repos that take in the shared rules. pilot = synced and checked; planned = not yet migrated. Private repos take part too but are not named here, since this repo is public.",
+  "$comment": "The public repos that take in the shared rules. in = vendored and checked; decide = not settled. Private repos take part too but are not named here, since this repo is public. compose, compose-nas and designtokens stay outside on purpose.",
   "repos": {
     "frames": {
-      "state": "pilot",
+      "state": "in",
       "release": "ci"
     },
     "cadence": {
-      "state": "planned",
+      "state": "in",
       "release": "manual"
     },
     "pia-terminal": {
-      "state": "planned",
+      "state": "in",
       "release": "manual"
     },
     "meta-matic": {
-      "state": "planned"
+      "state": "in"
     },
     "etapp-site": {
-      "state": "planned"
+      "state": "in"
     },
     "roadmap": {
-      "state": "planned"
+      "state": "in"
     },
     "tor2dbear.com": {
-      "state": "planned"
+      "state": "in"
     },
     "etapp": {
       "state": "decide",
