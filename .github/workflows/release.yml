@@ -1,0 +1,68 @@
+name: release
+
+# Tag and GitHub release for a new version (rules/versioning.md). Call it after the deploy, and
+# only when the deploy actually ran, so a release never names code that isn't live:
+#
+#   release:
+#     needs: deploy
+#     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.deploy.outputs.deployed == 'true'
+#     permissions:
+#       contents: write
+#     uses: tor2dbear/shared/.github/workflows/release.yml@v1
+#
+# When package.json's version has no release yet, it tags this run's commit vX.Y.Z and creates
+# the release with that version's section of CHANGELOG.md as its notes. Otherwise it does nothing.
+
+on:
+  workflow_call:
+    inputs:
+      scripts:
+        description: Where the shared CI scripts are, in the calling repo
+        type: string
+        default: .shared/ci
+    outputs:
+      version:
+        description: The version that was released, empty when there was nothing to do
+        value: ${{ jobs.release.outputs.version }}
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release-${{ github.repository }}
+      cancel-in-progress: false
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tag and release a new version
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCRIPTS: ${{ inputs.scripts }}
+        run: |
+          set -euo pipefail
+          v=$(node -p "require('./package.json').version")
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v is already released"; exit 0; fi
+          node "$SCRIPTS/release-notes.mjs" "$v" > "$RUNNER_TEMP/notes.md"
+          # The tag goes on this run's own commit, not the earlier commit that set the version:
+          # GitHub refuses the workflow token a tag whose commit carries other workflow files
+          # than main's ("without workflows permission"). The tag first, with git, then the
+          # release from it: creating both in one API call was refused for this token in Margin,
+          # and a pushed tag keeps the changelog's links alive if the release step fails.
+          if ! git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "v$v" "$GITHUB_SHA" -m "v$v"
+            git push origin "refs/tags/v$v"
+          fi
+          gh release create "v$v" --verify-tag --title "v$v" --notes-file "$RUNNER_TEMP/notes.md"
+          echo "version=$v" >> "$GITHUB_OUTPUT"

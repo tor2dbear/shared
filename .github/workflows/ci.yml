@@ -1,0 +1,70 @@
+name: CI
+
+# This repo's own gate, and its release: a merge to main that raises package.json's version is
+# tagged vX.Y.Z and released by the same shared workflow the projects use, and the major tag
+# (v1) is moved to it, so projects pinned to @v1 get it.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: The repo passes its own changelog check
+        run: node ci/fleet-check.mjs --no-vendored
+
+  release:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      scripts: ci
+
+  # Points the major tag (v1) at the newest release of that major. Runs on every push to main,
+  # not only when this run released, so a failed or skipped move is put right by the next run.
+  # The tag is deleted and pushed again rather than force-moved: GitHub may refuse the workflow
+  # token an update of a ref whose commits carry different workflow files.
+  major-tag:
+    needs: release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Move each major tag to its newest release
+        run: |
+          set -euo pipefail
+          git fetch --tags --force origin
+          for major in $(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | cut -d. -f1 | sort -u); do
+            newest=$(git tag -l "$major.*.*" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+            target=$(git rev-list -n1 "$newest")
+            current=$(git rev-list -n1 "$major" 2>/dev/null || true)
+            [ "$current" = "$target" ] && { echo "$major is at $newest"; continue; }
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            [ -n "$current" ] && git push origin ":refs/tags/$major"
+            git tag -f "$major" "$target"
+            git push origin "refs/tags/$major"
+            echo "$major → $newest"
+          done

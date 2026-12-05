@@ -1,0 +1,15 @@
+{
+  "$comment": "The repos that take in the shared rules. pilot = synced and checked; planned = not yet migrated. Repos not listed (compose, compose-nas, designtokens) stay outside on purpose.",
+  "repos": {
+    "margin": { "state": "pilot", "release": "ci" },
+    "frames": { "state": "pilot", "release": "ci" },
+    "cadence": { "state": "planned", "release": "manual" },
+    "pia-terminal": { "state": "planned", "release": "manual" },
+    "meta-matic": { "state": "planned" },
+    "etapp-site": { "state": "planned" },
+    "roadmap": { "state": "planned" },
+    "tor2dbear.com": { "state": "planned" },
+    "portfolio": { "state": "planned" },
+    "etapp": { "state": "decide", "$comment": "The public product: maybe only the roadmap spec, not the house rules." }
+  }
+}

@@ -1,0 +1,41 @@
+name: fleet-checks
+
+# The shared part of every repo's merge gate (rules/git-and-pr.md): the vendored `.shared/`
+# copy is untouched, the changelog agrees with package.json and the tags, and a Worker serving
+# the repo root does not serve the agent notes. Needs no secrets.
+#
+#   jobs:
+#     fleet:
+#       uses: tor2dbear/shared/.github/workflows/fleet-checks.yml@v1
+
+on:
+  workflow_call:
+    inputs:
+      changelog:
+        description: Check CHANGELOG.md against rules/versioning.md
+        type: boolean
+        default: true
+      scripts:
+        description: Where the shared CI scripts are, in the calling repo
+        type: string
+        default: .shared/ci
+
+permissions:
+  contents: read
+
+jobs:
+  fleet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fleet checks
+        env:
+          SCRIPTS: ${{ inputs.scripts }}
+          CHANGELOG: ${{ inputs.changelog }}
+        run: |
+          args=()
+          [ "$CHANGELOG" = "true" ] || args+=(--no-changelog)
+          node "$SCRIPTS/fleet-check.mjs" "${args[@]}"
