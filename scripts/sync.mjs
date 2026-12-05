@@ -2,8 +2,10 @@
 // AGENTS.md, rules/, adapters/ and ci/ (scripts only), plus VERSION and MANIFEST.json, which
 // the project's fleet check verifies. Touches nothing else in the project.
 //
-//   node scripts/sync.mjs <checkout> [<checkout> …]
+//   node scripts/sync.mjs [--allow-dirty] <checkout> [<checkout> …]
 //
+// --allow-dirty vendors the working tree even with uncommitted changes — for local scaffolds
+// and tests only; a project's real copy is vendored from a committed release.
 // Then, in each checkout: run its tests, commit on a branch ("Shared rules vX.Y.Z") and open a PR.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -51,13 +53,15 @@ export function sync(target, source = here, { clean = false } = {}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
-  const targets = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const clean = !args.includes("--allow-dirty");
+  const targets = args.filter((a) => a !== "--allow-dirty");
   if (!targets.length) {
-    console.error("usage: node scripts/sync.mjs <checkout> [<checkout> …]");
+    console.error("usage: node scripts/sync.mjs [--allow-dirty] <checkout> [<checkout> …]");
     process.exit(2);
   }
   for (const t of targets) {
-    const { version, files } = sync(t, here, { clean: true });
+    const { version, files } = sync(t, here, { clean });
     console.log(`${t}: .shared/ = tor2dbear/shared ${version} (${files.length} files)`);
   }
 }

@@ -8,6 +8,13 @@ clarification. `package.json`'s `version` is the single source of truth.
 
 ## [Unreleased]
 
+### Added
+- The project starter and `new-project` moved here from the workshop repo, so a new project
+  starts from the same place as the rules. The starter now arrives set up: `AGENTS.md`,
+  `CLAUDE.md`, `CHANGELOG.md`, a `version`, the fleet checks in its gate, and the rules
+  vendored in `.shared/`.
+- `scripts/check-starter`, run in CI, scaffolds a throwaway project and checks all of that.
+
 ### Changed
 - Starting a project and Cloudflare carry two details from the workshop's old CONVENTIONS.md:
   why `new-project` cannot connect a repo itself, and the per-PR preview alias.
