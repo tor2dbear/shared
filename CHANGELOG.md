@@ -8,6 +8,10 @@ clarification. `package.json`'s `version` is the single source of truth.
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-05
+
+A new project now starts from the same repo as the rules, and starts set up by them.
+
 ### Added
 - The project starter and `new-project` moved here from the workshop repo, so a new project
   starts from the same place as the rules. The starter now arrives set up: `AGENTS.md`,
@@ -44,6 +48,7 @@ workshop's CONVENTIONS.md, in one place, tool-neutral.
   job Margin and frames each carried a copy of.
 - `scripts/sync.mjs`, which vendors the rules into a project checkout.
 
-[Unreleased]: https://github.com/tor2dbear/shared/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/tor2dbear/shared/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/tor2dbear/shared/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/tor2dbear/shared/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/tor2dbear/shared/releases/tag/v1.0.0
