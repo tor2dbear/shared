@@ -51,7 +51,8 @@ after the release PR is merged and live. That is the rule for such repos, not a 
 - The first version heading is `## [Unreleased]`; the next is the newest release, and it equals
   `package.json`'s version.
 - Version headings are `## [X.Y.Z] — YYYY-MM-DD` (an em dash; a hyphen is accepted).
-- Reference links at the bottom. A tag link (`releases/tag/vX.Y.Z`) or a compare link
-  (`compare/vA...vX.Y.Z`) both resolve once the tag exists.
+- Reference links at the bottom, for every version that has a tag. A tag link
+  (`releases/tag/vX.Y.Z`) or a compare link (`compare/vA...vX.Y.Z`) both resolve once the tag
+  exists. Versions from before a repo tagged its releases need none.
 - Keep to plain Markdown — headings, lists, bold, code, links — so the projects that generate a
   page from the file can read it.

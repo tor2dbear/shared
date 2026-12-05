@@ -8,6 +8,11 @@ clarification. `package.json`'s `version` is the single source of truth.
 
 ## [Unreleased]
 
+### Fixed
+- The fleet check asked for a reference link on every version, also versions from before a repo
+  tagged its releases, which have nothing to link to. Now it asks for one on every tagged version
+  and on the newest release.
+
 ## [1.0.0] — 2026-12-05
 
 The first version: the rules that were spread over the projects' CLAUDE.md files and the
