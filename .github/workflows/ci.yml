@@ -29,8 +29,22 @@ jobs:
       - name: The repo passes its own changelog check
         run: node ci/fleet-check.mjs --no-vendored
 
+  # starter/ is a template nobody runs until someone creates a project, so it rots silently.
+  # Scaffold one, locally (no repo, no deploy, no PRs), and prove it is set up.
+  starter:
+    name: Starter scaffolds and builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: ./scripts/check-starter
+
+  # The release waits for the starter too, which needs the npm registry: if a network blip
+  # fails it on the Release PR's merge, "Re-run failed jobs" releases (major-tag follows).
   release:
-    needs: test
+    needs: [test, starter]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write

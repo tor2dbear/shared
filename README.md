@@ -12,6 +12,9 @@ adapters/          the steps mapped onto each tool (Claude Code, Codex)
 ci/                scripts the shared workflows run, vendored into each project
 .github/workflows/ fleet-checks.yml and release.yml (reusable), ci.yml (this repo's own)
 scripts/sync.mjs   vendors the rules into a project checkout
+scripts/new-project  scaffolds, verifies and registers a new project from starter/
+scripts/check-starter  proves the starter still produces a project that is set up
+starter/           the template every new project starts from
 fleet.json         which repos take part
 ```
 
@@ -93,3 +96,5 @@ removed or changes meaning, and a workflow never passes a flag that 1.0.0's scri
 ## Development
 
 `npm test` — the scripts, the workflows' wiring, and that every link in the rules resolves.
+`./scripts/check-starter` — scaffold a throwaway project and check it (slow: it installs and
+builds); CI runs both.
