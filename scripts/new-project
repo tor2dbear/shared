@@ -164,6 +164,29 @@ for tool in git node perl; do
   command -v "$tool" >/dev/null 2>&1 || die "Missing required tool: $tool"
 done
 
+# The rules a new project carries must be a release of tor2dbear/shared: .shared/VERSION names
+# one, and a repo that is about to be pushed must not carry rules no release contains. So the
+# vendored parts (AGENTS.md, rules/, adapters/, ci/) have to be committed and identical to the
+# tag of the version in package.json. Edits elsewhere in this checkout (the starter, this
+# script) are fine. Checked here, before anything is written, so a refusal leaves nothing behind.
+SHARED_VERSION="$(node -p "require('$SHARED_ROOT/package.json').version")"
+VENDORED=(AGENTS.md rules adapters ci)
+RULES_STATE="release"
+if [[ -n "$(git -C "$SHARED_ROOT" status --porcelain -- "${VENDORED[@]}" package.json)" ]]; then
+  RULES_STATE="uncommitted changes"
+elif ! git -C "$SHARED_ROOT" rev-parse -q --verify "refs/tags/v$SHARED_VERSION" >/dev/null; then
+  RULES_STATE="no tag v$SHARED_VERSION in this checkout (git fetch --tags)"
+elif ! git -C "$SHARED_ROOT" diff --quiet "v$SHARED_VERSION" HEAD -- "${VENDORED[@]}"; then
+  RULES_STATE="rules changed since v$SHARED_VERSION, not yet released"
+fi
+if [[ "$RULES_STATE" != "release" ]]; then
+  if $SKIP_GITHUB || $DRY_RUN; then
+    warn "The shared rules are not a release ($RULES_STATE). Fine for a local run — but don't push this scaffold as it is."
+  else
+    die "The shared rules are not a release: $RULES_STATE. Check out the release (git checkout v$SHARED_VERSION) or release the changes first."
+  fi
+fi
+
 if ! $SKIP_GITHUB; then
   # Under --dry-run these are warnings, so the whole run can be previewed from a
   # machine that has not been set up yet.
@@ -186,7 +209,8 @@ fi
 # repo; without it (offline, or GitHub down) the first palette color is used.
 if [[ -z "$COLOR" ]]; then
   PROJECTS_JSON="$(mktempdir)/projects.json"
-  curl -fsSL "$HUB_RAW/projects.json" -o "$PROJECTS_JSON" 2>/dev/null || true
+  curl -fsSL --max-time 10 "$HUB_RAW/projects.json" -o "$PROJECTS_JSON" 2>/dev/null \
+    || warn "Could not read projects.json from $HUB_REPO; taking the first palette color, which may be in use (--color to choose)."
   COLOR="$(node - "$PROJECTS_JSON" "${PALETTE[@]}" <<'NODE'
 const fs = require("fs");
 const [file, ...palette] = process.argv.slice(2);
@@ -243,7 +267,7 @@ done < <(find "$TARGET" -type f -print0)
 info "wrote $(find "$TARGET" -type f | wc -l | tr -d ' ') files to $TARGET"
 
 # The roadmap convention doc is fetched, never vendored, so it cannot go stale.
-if curl -fsSL "$ROADMAP_RAW/templates/roadmap-README.md" -o "$TARGET/roadmap/README.md" 2>/dev/null; then
+if curl -fsSL --max-time 10 "$ROADMAP_RAW/templates/roadmap-README.md" -o "$TARGET/roadmap/README.md" 2>/dev/null; then
   info "roadmap/README.md fetched from $ROADMAP_REPO"
 else
   warn "Could not fetch the roadmap convention; writing a pointer instead."
@@ -277,11 +301,11 @@ Left out: everything the project actually does. That starts with the next puck.
 EOF
 info "roadmap/ seeded with the convention doc and a first puck"
 
-# The shared rules, vendored so every agent can read them offline. A real project is vendored
-# from a committed release of tor2dbear/shared; a local-only run (--skip-github, as the starter
-# check in CI does) may vendor the working tree.
+# The shared rules, vendored so every agent can read them offline. Preflight has already
+# refused a real run whose rules are not a release; a local or dry run may vendor the
+# working tree.
 SYNC_ARGS=()
-$SKIP_GITHUB && SYNC_ARGS+=(--allow-dirty)
+{ $SKIP_GITHUB || $DRY_RUN; } && SYNC_ARGS+=(--allow-dirty)
 node "$SHARED_ROOT/scripts/sync.mjs" ${SYNC_ARGS+"${SYNC_ARGS[@]}"} "$TARGET" >/dev/null \
   || die "Could not vendor the shared rules into $TARGET (uncommitted changes in tor2dbear/shared?)"
 info ".shared/ vendored from tor2dbear/shared $(cat "$TARGET/.shared/VERSION")"
@@ -314,7 +338,7 @@ else
   run git -C "$TARGET" add -A
   run git -C "$TARGET" commit -q -m "Scaffold $NAME
 
-Bootstrapped by tor2dbear.com/scripts/new-project: Vite + TypeScript + Vitest,
+Bootstrapped by tor2dbear/shared/scripts/new-project: Vite + TypeScript + Vitest,
 a static-assets Worker serving dist/ on $SLUG.$ZONE, and a roadmap/ following
 the fleet convention."
   run git -C "$TARGET" branch -M main

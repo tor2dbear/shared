@@ -61,7 +61,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
     process.exit(2);
   }
   for (const t of targets) {
-    const { version, files } = sync(t, here, { clean });
-    console.log(`${t}: .shared/ = tor2dbear/shared ${version} (${files.length} files)`);
+    try {
+      const { version, files } = sync(t, here, { clean });
+      console.log(`${t}: .shared/ = tor2dbear/shared ${version} (${files.length} files)`);
+    } catch (e) {
+      console.error(e.message);
+      process.exit(1);
+    }
   }
 }

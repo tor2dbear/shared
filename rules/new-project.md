@@ -18,6 +18,10 @@ Run it with `--dry-run` first; `--help` lists the flags (`--color`, `--dir`, `--
 5. Opens a PR adding it to the roadmap repo's `sources.json`.
 6. Prints the Cloudflare *Import a repository* settings ([cloudflare.md](cloudflare.md)).
 
+The rules it vendors must be a release: run it from a checkout whose `AGENTS.md`, `rules/`,
+`adapters/` and `ci/` match the tag of the version in `package.json` — it refuses otherwise. A
+public project is added to this repo's `fleet.json` by hand, in a PR here.
+
 It does not deploy: a Worker deployed from the command line is not connected to the repo, so
 nothing would build on push and there would be no previews. Connecting a repo needs Cloudflare's
 GitHub App — an OAuth install that cannot be automated headlessly — so one dashboard visit per

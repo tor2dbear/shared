@@ -13,8 +13,14 @@
 
 ## Tests
 
-`npm test` (Vitest). `./scripts/check` is the merge gate CI runs on every pull request: the
-roadmap pucks, the tests and the build.
+`npm test` (Vitest). The merge gate (`.github/workflows/pr-checks.yml`) runs `./scripts/check` —
+the roadmap pucks, the tests and the build — and the shared fleet checks.
+
+## Releases
+
+The shared rule (`.shared/rules/versioning.md`). Workers Builds deploys, so there is no deploy job
+for the shared release workflow to follow: after a release PR is merged and live, tag `vX.Y.Z`
+and create the GitHub release by hand.
 
 ## Security boundaries
 

@@ -41,6 +41,8 @@ jobs:
           node-version: 22
       - run: ./scripts/check-starter
 
+  # The release waits for the starter too, which needs the npm registry: if a network blip
+  # fails it on the Release PR's merge, "Re-run failed jobs" releases (major-tag follows).
   release:
     needs: [test, starter]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
