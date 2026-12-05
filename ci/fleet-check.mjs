@@ -81,7 +81,11 @@ export function checkChangelog(changelog, version, tags = null) {
     problems.push(`package.json says ${version}, but the newest release in the changelog is ${released[0]}`);
   }
 
-  for (const v of released) {
+  // A link is required where it can resolve: for every tagged version, and for the newest
+  // release (whose tag CI is about to make). Versions from before a repo tagged its releases
+  // have no tag to link to, and are left alone. Without the tag list, only the newest is checked.
+  const tagged = new Set((tags || []).map((t) => t.replace(/^v/, "")));
+  for (const v of released.filter((v, i) => i === 0 || tagged.has(v))) {
     const e = v.replace(/[.+-]/g, "\\$&");
     const ref = new RegExp(`^\\[${e}\\]:\\s+https://\\S+/(?:releases/tag/v${e}|compare/\\S+\\.\\.\\.v${e})\\s*$`, "m");
     if (!ref.test(changelog)) problems.push(`[${v}] has no reference link to its tag or compare view`);

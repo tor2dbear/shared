@@ -67,7 +67,7 @@ test("a missing Unreleased, a bad heading, a missing date or a missing link each
   assert.match(checkChangelog(LOG.replace("## [Unreleased]\n", ""), "0.2.0").join(), /first version heading must be "## \[Unreleased\]"/);
   assert.match(checkChangelog(LOG.replace("## [0.1.0] - 2026-12-01", "## [0.1.0] on Monday"), "0.2.0").join(), /is not "## \[X\.Y\.Z\] — YYYY-MM-DD"/);
   assert.match(checkChangelog(LOG.replace("## [0.1.0] - 2026-12-01", "## [0.1.0]"), "0.2.0").join(), /has no date/);
-  assert.match(checkChangelog(LOG.replace(/^\[0\.1\.0\]:.*$/m, ""), "0.2.0").join(), /\[0\.1\.0\] has no reference link/);
+  assert.match(checkChangelog(LOG.replace(/^\[0\.1\.0\]:.*$/m, ""), "0.2.0", ["v0.1.0"]).join(), /\[0\.1\.0\] has no reference link/);
   assert.match(checkChangelog(LOG.replace(/^\[Unreleased\]:.*$/m, ""), "0.2.0").join(), /\[Unreleased\] has no reference link/);
 });
 
@@ -164,4 +164,12 @@ test(".assetsignore globs on a folder count as ignoring it; wrangler.json is rea
   writeFileSync(join(dir, "wrangler.json"), `{ "name": "x", "assets": { "directory": "." } }`);
   writeFileSync(join(dir, ".assetsignore"), "/.shared/**\nAGENTS.md\n");
   assert.deepEqual(checkServed(dir), []);
+});
+
+test("versions from before a repo tagged its releases need no link; tagged ones and the newest do", () => {
+  const log = LOG.replace(/^\[0\.1\.0\]:.*$/m, "");
+  assert.deepEqual(checkChangelog(log, "0.2.0", ["v0.2.0"]), []);
+  assert.match(checkChangelog(log, "0.2.0", ["v0.1.0", "v0.2.0"]).join(), /\[0\.1\.0\] has no reference link/);
+  assert.match(checkChangelog(LOG.replace(/^\[0\.2\.0\]:.*$/m, ""), "0.2.0", []).join(), /\[0\.2\.0\] has no reference link/);
+  assert.deepEqual(checkChangelog(log, "0.2.0", null), []);
 });
