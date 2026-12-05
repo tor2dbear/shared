@@ -64,6 +64,16 @@ else
   bad "new-project failed, but not with the release refusal:"; tail -5 "$tmp/refuse" | sed 's/^/      /'
 fi
 
+# Every status rules/roadmap.md allows must pass the project's gate, cancelled included.
+cat > "$dir/roadmap/zz-cancelled.md" <<'PUCK'
+---
+title: "A cancelled puck"
+status: cancelled
+updated: 2026-01-01
+---
+Dropped.
+PUCK
+
 # A gate that ships broken is worse than none: run both halves of it.
 if (cd "$dir" && ./scripts/check) >"$tmp/inner" 2>&1; then ok "the project's own gate passes"
 else bad "the project's gate fails — last 20 lines:"; tail -20 "$tmp/inner" | sed 's/^/      /'; fi

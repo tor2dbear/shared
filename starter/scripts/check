@@ -65,7 +65,7 @@ for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     pucks.push(path.join(dir, e.name, "README.md"));
 }
 
-const STATUSES = ["inbox", "now", "next", "later", "done"];
+const STATUSES = ["inbox", "now", "next", "later", "done", "cancelled"];
 const errs = [];
 for (const file of pucks) {
   const parsed = parseFrontmatter(fs.readFileSync(file, "utf8"));

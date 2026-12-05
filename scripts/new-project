@@ -71,11 +71,12 @@ TMPDIRS=()
 cleanup() { for d in ${TMPDIRS+"${TMPDIRS[@]}"}; do rm -rf "$d"; done; }
 trap cleanup EXIT
 
+# Sets MKTEMP to a fresh temp dir and registers it for cleanup. Not a function that prints
+# the path: called as $(mktempdir) it would run in a subshell, and the TMPDIRS append
+# would never reach the EXIT trap — so dry runs and registration clones were left behind.
 mktempdir() {
-  local d
-  d="$(mktemp -d)"
-  TMPDIRS+=("$d")
-  printf '%s' "$d"
+  MKTEMP="$(mktemp -d)"
+  TMPDIRS+=("$MKTEMP")
 }
 
 usage() {
@@ -149,7 +150,7 @@ fi
 [[ -n "$STACK" ]] || STACK="TypeScript · Vite · Cloudflare Worker (static assets)"
 
 if $DRY_RUN && [[ -z "$TARGET" ]]; then
-  TARGET="$(mktempdir)/$SLUG"
+  mktempdir; TARGET="$MKTEMP/$SLUG"
 elif [[ -z "$TARGET" ]]; then
   TARGET="$(cd -- "$SHARED_ROOT/.." && pwd)/$SLUG"
 fi
@@ -208,7 +209,7 @@ fi
 # Pick an accent color no fleet project is using yet. projects.json lives in the workshop
 # repo; without it (offline, or GitHub down) the first palette color is used.
 if [[ -z "$COLOR" ]]; then
-  PROJECTS_JSON="$(mktempdir)/projects.json"
+  mktempdir; PROJECTS_JSON="$MKTEMP/projects.json"
   curl -fsSL --max-time 10 "$HUB_RAW/projects.json" -o "$PROJECTS_JSON" 2>/dev/null \
     || warn "Could not read projects.json from $HUB_REPO; taking the first palette color, which may be in use (--color to choose)."
   COLOR="$(node - "$PROJECTS_JSON" "${PALETTE[@]}" <<'NODE'
@@ -371,7 +372,7 @@ fi
 register_in_repo() {
   local repo="$1" file="$2" transform="$3" title="$4" body="$5"
   local dir branch
-  dir="$(mktempdir)/$(basename "$repo")"
+  mktempdir; dir="$MKTEMP/$(basename "$repo")"
   branch="add-$SLUG"
 
   git clone --depth 1 -q "https://github.com/$repo.git" "$dir" \
