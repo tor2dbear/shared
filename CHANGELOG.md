@@ -8,6 +8,10 @@ clarification. `package.json`'s `version` is the single source of truth.
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-12-05
+
+The fleet check stops asking for links that cannot exist.
+
 ### Fixed
 - The fleet check asked for a reference link on every version, also versions from before a repo
   tagged its releases, which have nothing to link to. Now it asks for one on every tagged version
@@ -29,5 +33,6 @@ workshop's CONVENTIONS.md, in one place, tool-neutral.
   job Margin and frames each carried a copy of.
 - `scripts/sync.mjs`, which vendors the rules into a project checkout.
 
-[Unreleased]: https://github.com/tor2dbear/shared/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/tor2dbear/shared/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/tor2dbear/shared/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/tor2dbear/shared/releases/tag/v1.0.0
