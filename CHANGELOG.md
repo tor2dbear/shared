@@ -8,6 +8,10 @@ clarification. `package.json`'s `version` is the single source of truth.
 
 ## [Unreleased]
 
+### Added
+
+- A rule for dependencies: Dependabot in every repo (GitHub Actions always, npm where there is a `package.json`), monthly and grouped, and what a dependency PR needs before it is merged. New projects start with it.
+
 ## [1.1.0] — 2026-12-05
 
 A new project now starts from the same repo as the rules, and starts set up by them.

@@ -32,7 +32,7 @@ fi
 
 # What rules/new-project.md calls "set up". The scaffold is where new repos inherit it.
 for want in README.md AGENTS.md CLAUDE.md CHANGELOG.md roadmap/README.md \
-            .github/workflows/pr-checks.yml scripts/check wrangler.jsonc .shared/MANIFEST.json; do
+            .github/workflows/pr-checks.yml .github/dependabot.yml scripts/check wrangler.jsonc .shared/MANIFEST.json; do
   [[ -f "$dir/$want" ]] && ok "carries $want" || bad "is missing $want"
 done
 grep -q '"version"' "$dir/package.json" && ok "package.json has a version" || bad "package.json has no version"

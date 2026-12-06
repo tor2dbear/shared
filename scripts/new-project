@@ -363,6 +363,17 @@ the fleet convention."
       warn "  gh repo edit tor2dbear/$SLUG --default-branch main"
     fi
   fi
+
+  # Dependabot's alerts and security updates are repo settings, not a file
+  # (rules/dependencies.md). Not fatal: a plan or a token without the scope can
+  # refuse, and the rest of the project is still worth registering.
+  if run gh api -X PUT "repos/tor2dbear/$SLUG/vulnerability-alerts" --silent \
+     && run gh api -X PUT "repos/tor2dbear/$SLUG/automated-security-fixes" --silent; then
+    info "Dependabot alerts and security updates on"
+  else
+    warn "Could not turn on Dependabot alerts and security updates; do it under"
+    warn "  Settings → Code security."
+  fi
 fi
 
 # ------------------------------------------------------------------ register --
