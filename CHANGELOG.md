@@ -8,6 +8,10 @@ clarification. `package.json`'s `version` is the single source of truth.
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-06
+
+Dependencies get a rule: a bot proposes updates on a schedule, and the gate decides.
+
 ### Added
 
 - A rule for dependencies: Dependabot in every repo (GitHub Actions always, npm where there is a `package.json`), monthly and grouped, and what a dependency PR needs before it is merged. New projects start with it.
@@ -52,7 +56,8 @@ workshop's CONVENTIONS.md, in one place, tool-neutral.
   job Margin and frames each carried a copy of.
 - `scripts/sync.mjs`, which vendors the rules into a project checkout.
 
-[Unreleased]: https://github.com/tor2dbear/shared/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/tor2dbear/shared/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/tor2dbear/shared/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/tor2dbear/shared/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/tor2dbear/shared/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/tor2dbear/shared/releases/tag/v1.0.0
