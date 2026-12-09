@@ -10,7 +10,7 @@ clarification. `package.json`'s `version` is the single source of truth.
 
 ### Added
 
-- Analytics: Cloudflare's cookieless Web Analytics is on for the whole tor2dbear.com zone, and the Cloudflare rule says what that means for a project — the one third-party script a page may load, what a CSP must allow, and how a privacy-first project (Margin) opts out.
+- Analytics: Cloudflare Web Analytics is off by default across the tor2dbear.com zone. The Cloudflare rule says what every project gets without a script (server-side traffic counts, and their limits), and how a project with a concrete need opts in with its own beacon, named as a local deviation.
 - `new-project` has GitHub delete a branch once its pull request is merged, and the git rule says how an older repo turns the same setting on.
 
 ## [1.2.0] — 2026-12-06

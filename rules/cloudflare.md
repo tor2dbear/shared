@@ -67,24 +67,32 @@ swap the tooling and read the token. Reference: `tor2dbear/roadmap` (`sync.yml`,
 
 ## Analytics
 
-**Cloudflare Web Analytics is on for the whole `tor2dbear.com` zone**, set up once in the
-dashboard (*Analytics & Logs → Web Analytics*, automatic setup), so every project, a new one
-included, is counted without code of its own. It is cookieless and keeps no profile of a
-visitor: page views, referrers and load times, in aggregate. Cloudflare injects its beacon
-script from `static.cloudflareinsights.com` into the HTML it serves (not into a response marked
-`Cache-Control: no-transform`), and the beacon reports to `/cdn-cgi/rum` on the page's own host.
+**Off by default. No page carries an analytics script unless its project decided it should.**
+Web Analytics' automatic setup for the `tor2dbear.com` zone stays at *Disable* (*Web Analytics →
+tor2dbear.com → Manage site*), so nothing is measured by accident and a project that promises
+privacy needs no exclusion.
 
-- **That beacon is the one third-party script a page may load.** A project that promises
-  "no third-party requests" writes the exception into that promise, rather than pretending.
-- **A Content-Security-Policy on a page allows it**: `script-src https://static.cloudflareinsights.com`
-  (the host, not a path — the served path is versioned) and `connect-src 'self'`. Otherwise the
-  beacon fails in the console and nothing is counted.
-- **One setup only.** No manual snippet and no second Web Analytics site for a project's
-  hostname; Cloudflare allows one beacon on a page.
-- **A project whose promise is privacy itself opts out**, with a Web Analytics rule on the zone
-  that excludes its hostname (a hostname rule also matches its subdomains), named under the
-  project's local deviations. Margin is excluded this way: its landing page promises no
-  analytics. Opting back in is a decision for that project, with its promise rewritten first.
+- **What every project gets anyway:** Cloudflare's server-side traffic analytics for the zone,
+  with no script in any page. Read it for what it is: requests and unique IP addresses, not real
+  visitors (bots and every asset included), with no referrers and no real-user load times.
+- **A project with a concrete need opts in**, such as wanting referrers. It records the decision
+  in its own `AGENTS.md`, under local deviations, so the fleet can see who measures. A promise on
+  its pages ("no tracking") is rewritten first, and the change gets a security review: it adds a
+  third-party script and widens the CSP.
+  - **The mechanism on the free plan** is the project's own snippet. Hostname rules on the
+    zone's automatic setup need the Pro plan. Create a Web Analytics site for the hostname, and
+    have the page append
+    `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"…"}'>`
+    only when `location.hostname` is the production host, so previews and `localhost` are not
+    counted. It must be a classic script, not a module: the beacon reads its token from
+    `document.currentScript`.
+  - **A Content-Security-Policy allows it** with `script-src https://static.cloudflareinsights.com`
+    and `connect-src https://cloudflareinsights.com`.
+  - **The zone's automatic setup stays off** while any project opts in this way. Turning it back
+    on measures every other project without its decision, and may report the opted-in pages twice.
+- **The beacon sets no cookie.** Per Cloudflare it builds no visitor profile: page views,
+  referrers and load times, in aggregate. It is still a third-party script, so a project that
+  promises "no third-party requests" names it as the exception.
 
 ## Things that have cost time
 
