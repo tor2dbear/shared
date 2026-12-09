@@ -374,6 +374,15 @@ the fleet convention."
     warn "Could not turn on Dependabot alerts and security updates; do it under"
     warn "  Settings → Code security."
   fi
+
+  # A merged branch is deleted by GitHub, not by hand (rules/git-and-pr.md).
+  # A repo setting too, so not fatal either.
+  if run gh api -X PATCH "repos/tor2dbear/$SLUG" -F delete_branch_on_merge=true --silent; then
+    info "merged branches are deleted automatically"
+  else
+    warn "Could not turn on automatic branch deletion; do it under"
+    warn "  Settings → General → Automatically delete head branches."
+  fi
 fi
 
 # ------------------------------------------------------------------ register --

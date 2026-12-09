@@ -30,7 +30,8 @@
 - **Merge** when the checks are green and the [review chain](review.md) has no open findings.
   Then check that the deploy actually went out. If something needs a decision, say so instead of
   merging.
-- Delete the branch after the merge.
+- Delete the branch after the merge. GitHub does it when *Automatically delete head branches*
+  is on (Settings → General); `new-project` turns it on, and an older repo turns it on there once.
 
 ## Commits
 

@@ -65,6 +65,27 @@ roadmap repo), while one fixed alias suits an app whose stored state belongs to 
 swap the tooling and read the token. Reference: `tor2dbear/roadmap` (`sync.yml`,
 `pr-preview.yml`) and `tor2dbear/margin` (`ci.yml`).
 
+## Analytics
+
+**Cloudflare Web Analytics is on for the whole `tor2dbear.com` zone**, set up once in the
+dashboard (*Analytics & Logs → Web Analytics*, automatic setup), so every project, a new one
+included, is counted without code of its own. It is cookieless and keeps no profile of a
+visitor: page views, referrers and load times, in aggregate. Cloudflare injects its beacon
+script from `static.cloudflareinsights.com` into the HTML it serves (not into a response marked
+`Cache-Control: no-transform`), and the beacon reports to `/cdn-cgi/rum` on the page's own host.
+
+- **That beacon is the one third-party script a page may load.** A project that promises
+  "no third-party requests" writes the exception into that promise, rather than pretending.
+- **A Content-Security-Policy on a page allows it**: `script-src https://static.cloudflareinsights.com`
+  (the host, not a path — the served path is versioned) and `connect-src 'self'`. Otherwise the
+  beacon fails in the console and nothing is counted.
+- **One setup only.** No manual snippet and no second Web Analytics site for a project's
+  hostname; Cloudflare allows one beacon on a page.
+- **A project whose promise is privacy itself opts out**, with a Web Analytics rule on the zone
+  that excludes its hostname (a hostname rule also matches its subdomains), named under the
+  project's local deviations. Margin is excluded this way: its landing page promises no
+  analytics. Opting back in is a decision for that project, with its promise rewritten first.
+
 ## Things that have cost time
 
 - **The production branch defaults to GitHub's default branch**, which is the first branch ever
