@@ -38,7 +38,7 @@ on Pages.
 branch → preview URL → pull request → review → merge to main → production
 ```
 
-- Production branch is `main`; only a merge to `main` changes production.
+- Production branch is `main`; only `main` changes production (a merge, or a planning commit — [git and pull requests](git-and-pr.md)).
 - Every other branch gets a preview URL and never touches production.
 - The custom domain always points at the production deployment.
 

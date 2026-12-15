@@ -13,6 +13,10 @@ clarification. `package.json`'s `version` is the single source of truth.
 - Analytics: Cloudflare Web Analytics is off by default across the tor2dbear.com zone. The Cloudflare rule says what every project gets without a script (server-side traffic counts, and their limits), and how a project with a concrete need opts in with its own beacon, named as a local deviation.
 - `new-project` has GitHub delete a branch once its pull request is merged, and the git rule says how an older repo turns the same setting on.
 
+### Changed
+
+- Planning goes straight to `main`: a commit that only adds pucks or changes an open puck's plan needs no branch, pull request or review. Closing, renaming or deleting a puck still goes through a PR, and the project's puck check runs before the push. Projects act on it: a repo where a push to `main` deploys at a cost says so under local deviations, and the roadmap repo's deviation shrinks to what its board writes outside this rule (closing a puck).
+
 ## [1.2.0] — 2026-12-06
 
 Dependencies get a rule: a bot proposes updates on a schedule, and the gate decides.
