@@ -41,8 +41,12 @@ A version without a tag is why changelog links 404, and the release workflow is 
 it. A tag without a changelog section is drift, and the shared `fleet-checks` workflow fails any
 PR in a repo that has one.
 
-A repo without the release workflow — one deployed by Workers Builds or Pages, where there is no
-deploy job to follow — tags by hand after the merge
+A repo that deploys nothing – one vendored into other projects, as tor2dbear/shared and tor2dbear/ui are – calls the
+release workflow after its tests instead, on a push to `main`: there is nothing to be live, so the
+tests are what a release waits for. It is not tagged by hand.
+
+A repo deployed by Workers Builds or Pages, where there is no deploy job to follow, tags by hand
+after the merge
 (`git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`, then `gh release create vX.Y.Z`) right
 after the release PR is merged and live. That is the rule for such repos, not a deviation.
 

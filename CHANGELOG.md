@@ -8,6 +8,10 @@ clarification. `package.json`'s `version` is the single source of truth.
 
 ## [Unreleased]
 
+### Changed
+
+- A repo that deploys nothing (a library, like tor2dbear/ui) releases from CI after its tests on a merge to `main`, as this repo does, instead of being tagged by hand.
+
 ## [1.3.0] — 2026-12-16
 
 Planning stops waiting for review: pucks go straight to `main`. Analytics gets a rule, and new
