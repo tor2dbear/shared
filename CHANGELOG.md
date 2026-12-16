@@ -8,6 +8,11 @@ clarification. `package.json`'s `version` is the single source of truth.
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-16
+
+Planning stops waiting for review: pucks go straight to `main`. Analytics gets a rule, and new
+projects clean up merged branches.
+
 ### Added
 
 - Analytics: Cloudflare Web Analytics is off by default across the tor2dbear.com zone. The Cloudflare rule says what every project gets without a script (server-side traffic counts, and their limits), and how a project with a concrete need opts in with its own beacon, named as a local deviation.
@@ -65,7 +70,8 @@ workshop's CONVENTIONS.md, in one place, tool-neutral.
   job Margin and frames each carried a copy of.
 - `scripts/sync.mjs`, which vendors the rules into a project checkout.
 
-[Unreleased]: https://github.com/tor2dbear/shared/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/tor2dbear/shared/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/tor2dbear/shared/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/tor2dbear/shared/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/tor2dbear/shared/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/tor2dbear/shared/compare/v1.0.0...v1.0.1
