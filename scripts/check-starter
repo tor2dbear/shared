@@ -39,6 +39,8 @@ grep -q '"version"' "$dir/package.json" && ok "package.json has a version" || ba
 grep -q '"wrangler"' "$dir/package.json" && ok "wrangler is pinned" || bad "wrangler is not pinned"
 grep -q 'fleet-checks.yml@v1' "$dir/.github/workflows/pr-checks.yml" \
   && ok "the gate runs the shared fleet checks" || bad "the gate does not run the fleet checks"
+grep -q 'workflows/release.yml@v1' "$dir/.github/workflows/pr-checks.yml" \
+  && ok "a merged release is tagged by CI" || bad "the gate does not call the release workflow"
 grep -q '^## Local deviations' "$dir/AGENTS.md" && ok "AGENTS.md ends with Local deviations" \
   || bad "AGENTS.md has no Local deviations"
 if grep -rq '{{[A-Z]*}}' "$dir" --exclude-dir=node_modules --exclude-dir=.shared; then

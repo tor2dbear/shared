@@ -173,3 +173,32 @@ test("versions from before a repo tagged its releases need no link; tagged ones 
   assert.match(checkChangelog(LOG.replace(/^\[0\.2\.0\]:.*$/m, ""), "0.2.0", []).join(), /\[0\.2\.0\] has no reference link/);
   assert.deepEqual(checkChangelog(log, "0.2.0", null), []);
 });
+
+test("the release workflow passes over a scaffold's 0.0.0 instead of failing every push to main", async () => {
+  const { readFileSync, mkdtempSync, writeFileSync, chmodSync, existsSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { spawnSync } = await import("node:child_process");
+  // The step's own script, as the workflow runs it.
+  const yml = readFileSync(new URL("../.github/workflows/release.yml", import.meta.url), "utf8");
+  const block = yml.split("- name: Tag and release a new version")[1].split("run: |\n")[1];
+  const script = block.split("\n").filter((l) => l.startsWith("          ") || l === "").map((l) => l.slice(10)).join("\n");
+  const dir = mkdtempSync(join(tmpdir(), "release-"));
+  writeFileSync(join(dir, "package.json"), JSON.stringify({ version: "0.0.0" }));
+  writeFileSync(join(dir, "CHANGELOG.md"), "# Changelog\n\n## [Unreleased]\n");
+  // gh must not be reached: a stub that leaves a mark and fails.
+  const bin = mkdtempSync(join(tmpdir(), "bin-"));
+  writeFileSync(join(bin, "gh"), `#!/bin/sh\ntouch "${join(dir, "gh-called")}"\nexit 1\n`);
+  chmodSync(join(bin, "gh"), 0o755);
+  const out = join(dir, "out");
+  writeFileSync(out, "");
+  const r = spawnSync("bash", ["-c", script], {
+    cwd: dir,
+    encoding: "utf8",
+    env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, SCRIPTS: new URL("../ci", import.meta.url).pathname, GITHUB_OUTPUT: out, RUNNER_TEMP: dir },
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /nothing released yet/);
+  assert.equal(existsSync(join(dir, "gh-called")), false, "nothing was asked of GitHub");
+  assert.equal(readFileSync(out, "utf8"), "", "and no version is reported as released");
+});

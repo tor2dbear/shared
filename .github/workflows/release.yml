@@ -51,6 +51,9 @@ jobs:
         run: |
           set -euo pipefail
           v=$(node -p "require('./package.json').version")
+          # A scaffold before its first release (0.0.0, a changelog with only [Unreleased]) has
+          # nothing to release: its pushes to main must not fail here until the first release PR.
+          if [ "$v" = "0.0.0" ]; then echo "0.0.0: nothing released yet"; exit 0; fi
           if gh release view "v$v" >/dev/null 2>&1; then echo "v$v is already released"; exit 0; fi
           node "$SCRIPTS/release-notes.mjs" "$v" > "$RUNNER_TEMP/notes.md"
           # The tag goes on this run's own commit, not the earlier commit that set the version:
