@@ -10,7 +10,7 @@ clarification. `package.json`'s `version` is the single source of truth.
 
 ### Changed
 
-- A repo that deploys nothing (a library, like tor2dbear/ui) releases from CI after its tests on a merge to `main`, as this repo does, instead of being tagged by hand.
+- **Every release is tagged by CI.** A repo with no deploy job to follow – one that deploys nothing, like tor2dbear/ui, or one deployed by Workers Builds or Pages – calls the release workflow after its tests on a merge to `main`, instead of being tagged by hand. New projects start with the job, and their gate no longer cancels a run on `main`. Projects with a release by hand act on it: add the job (the rule shows it) and drop the deviation.
 
 ## [1.3.0] — 2026-12-16
 
