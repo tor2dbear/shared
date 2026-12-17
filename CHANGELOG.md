@@ -8,6 +8,10 @@ clarification. `package.json`'s `version` is the single source of truth.
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-12-17
+
+Every release is tagged by CI: no release waits for someone to tag it by hand.
+
 ### Changed
 
 - **Every release is tagged by CI.** A repo with no deploy job to follow – one that deploys nothing, like tor2dbear/ui, or one deployed by Workers Builds or Pages – calls the release workflow after its tests on a merge to `main`, instead of being tagged by hand. New projects start with the job, and their gate no longer cancels a run on `main`. Projects with a release by hand act on it: add the job (the rule shows it) and drop the deviation.
@@ -74,7 +78,8 @@ workshop's CONVENTIONS.md, in one place, tool-neutral.
   job Margin and frames each carried a copy of.
 - `scripts/sync.mjs`, which vendors the rules into a project checkout.
 
-[Unreleased]: https://github.com/tor2dbear/shared/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/tor2dbear/shared/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/tor2dbear/shared/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/tor2dbear/shared/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/tor2dbear/shared/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/tor2dbear/shared/compare/v1.0.1...v1.1.0
