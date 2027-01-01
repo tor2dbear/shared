@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const STEP = /^var\(--[\w-]+\)$/;
+const STEP = /^var\(\s*--[\w-]+\s*\)$/i;
 const ROOT = /^(html|:root)$/;
 const SHORTHAND_OK = /^(inherit|initial|unset|revert|caption|icon|menu|message-box|small-caption|status-bar)$/i;
 
@@ -92,6 +92,7 @@ describe("the type scale", () => {
       "p { font-size: 12 }",
       "p { font-size: small }",
       "p { font-size: var(--t-body, 14px) }",
+      "p { font-size: var( --t-body , 14px ) }",
       "p { font-size: var(--t-body, var(--f, 14px)) }",
       "p { font-size: calc(var(--t-body) * 1.2) }",
       "p { font-size: max(16px, var(--t-body)) }",
@@ -111,6 +112,7 @@ describe("the type scale", () => {
     const fine = [
       ":root { --t-body: 1rem; --t-display: clamp(2rem, 1.5rem + 2.5vw, 3.25rem) }",
       "p { font-size: var(--t-body) }",
+      "p { font-size: var( --t-body ) }",
       "button { font: inherit }",
       "small { font-size: inherit }",
       "html { font-size: 100% }",
