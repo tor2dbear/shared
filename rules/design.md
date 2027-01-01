@@ -38,11 +38,12 @@ behaviour that is hard to get right (a sheet, a toast) is not rebuilt: it comes 
   are the project's – roles (`--t-body`, `--t-caption`), sizes (`--text-sm`) or anything that reads
   as a scale – and long-form reading may have a scale of its own, computed from a base size and a
   ratio.
-- **No loose size.** A `font-size` (or the size in a `font` shorthand) is a step of the scale –
-  `var(--step)`, with no fallback – or `inherit`; only the root may say `100%`, to keep the reader's
-  own default. No number, no keyword like `small`, no sum of a token. The project has a test that
-  reads its stylesheets and fails on anything else, because a habit is not a guard. Text sizes are
-  not set in inline styles.
+- **No loose size.** A `font-size` is a step of the scale – `var(--step)`, with no fallback – or
+  `inherit`; only the root may say `100%`, to keep the reader's own default. No number, no keyword
+  like `small`, no sum of a token. The `font` shorthand carries no size: size is always
+  `font-size`, so the shorthand is kept to `font: inherit` (and the system-font keywords). The
+  project has a test that reads its stylesheets and fails on anything else, because a habit is not
+  a guard. Text sizes are not set in inline styles.
 - **Fields have a step of their own of at least 16px** (or the scale's body step is): below that,
   iOS zooms the page when one is focused. The reason goes in a comment beside the step.
 - **The UI font is the system's**, or a self-hosted file: no font loaded from a third party.
