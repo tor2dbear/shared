@@ -8,6 +8,10 @@ clarification. `package.json`'s `version` is the single source of truth.
 
 ## [Unreleased]
 
+### Added
+
+- **A design rule** (`rules/design.md`): tokens by role with shared names (`--bg`, `--surface`, `--ink`, `--ink-2`, `--ink-3`, `--line`, `--accent`), flat until themes call for layers; text sizes from a named scale, the names the project's own, with a test that fails on a loose size; light and dark from the start; and the device rules every interface gets right – hover for pointers, 16px fields, `:focus-visible`, reduced motion, safe areas, `dvh`, 44px targets, the top layer, `min-width: 0`. New projects start on it: the starter's stylesheet uses the role names and a scale, and its test suite checks for loose sizes. Existing projects name what they do differently under their local deviations.
+
 ## [1.4.0] — 2026-12-17
 
 Every release is tagged by CI: no release waits for someone to tag it by hand.
