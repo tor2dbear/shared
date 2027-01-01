@@ -1,22 +1,36 @@
-/* Theme-aware, no external assets — same approach as the workshop front page.
-   Light is the base; dark only redefines tokens. */
+/* Theme-aware, no external assets. Tokens, scale and device rules follow tor2dbear/shared
+   rules/design.md; the look is this project's to change. */
 
 :root {
+  /* Colours by role (tor2dbear/shared rules/design.md). Light is the base; dark redefines them. */
   --accent: {{COLOR}};
   --bg: #fbfaf8;
-  --fg: #16150f;
-  --muted: #6b6960;
-  --rule: #e3e0d8;
+  --surface: #ffffff;
+  --ink: #16150f;
+  --ink-2: #6b6960;
+  --ink-3: #75726a; /* the faintest that passes 4.5:1 on --bg and --surface */
+  --line: #e3e0d8;
   --radius: 14px;
+
+  /* The type scale: every font-size is one of these (src/type.test.ts fails on a loose one). */
+  --t-display: clamp(2rem, 1.5rem + 2.5vw, 3.25rem);
+  --t-body: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --t-small: 0.9375rem;
+  --t-caption: 0.8125rem;
+
+  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #12110e;
-    --fg: #f2f0ea;
-    --muted: #9b978c;
-    --rule: #2a2823;
+    --surface: #1b1a16;
+    --ink: #f2f0ea;
+    --ink-2: #9b978c;
+    --ink-3: #8a877d;
+    --line: #2a2823;
   }
 }
 
@@ -27,9 +41,10 @@
 body {
   margin: 0;
   background: var(--bg);
-  color: var(--fg);
-  font: 400 clamp(1rem, 0.95rem + 0.25vw, 1.125rem) / 1.6 ui-sans-serif, system-ui,
-    -apple-system, "Segoe UI", Inter, sans-serif;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--t-body);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -41,20 +56,20 @@ body {
 
 .masthead {
   padding-bottom: 2rem;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--line);
 }
 
 .eyebrow {
   margin: 0 0 0.75rem;
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-  font-size: 0.8125rem;
+  font-family: var(--font-mono);
+  font-size: var(--t-caption);
   letter-spacing: 0.06em;
   color: var(--accent);
 }
 
 h1 {
   margin: 0 0 0.75rem;
-  font-size: clamp(2rem, 1.5rem + 2.5vw, 3.25rem);
+  font-size: var(--t-display);
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
@@ -62,7 +77,7 @@ h1 {
 .lede {
   margin: 0;
   max-width: 46ch;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 
 #app {
@@ -73,17 +88,17 @@ h1 {
 .placeholder {
   margin: 0;
   padding: 1.25rem 1.5rem;
-  border: 1px dashed var(--rule);
+  border: 1px dashed var(--line);
   border-left: 3px solid var(--accent);
   border-radius: var(--radius);
-  color: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-  font-size: 0.9375rem;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--t-small);
 }
 
 .footer {
   padding-top: 1.75rem;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 1.5rem;
@@ -98,16 +113,24 @@ h1 {
 
 a {
   color: inherit;
-  text-decoration-color: var(--rule);
+  text-decoration-color: var(--line);
   text-underline-offset: 0.2em;
 }
 
-a:hover {
-  text-decoration-color: var(--accent);
+/* Hover is for pointers: on a touch screen it is a state you cannot leave. */
+@media (hover: hover) {
+  a:hover {
+    text-decoration-color: var(--accent);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .colophon {
   margin: 0;
-  color: var(--muted);
-  font-size: 0.875rem;
+  color: var(--ink-2);
+  font-size: var(--t-small);
 }

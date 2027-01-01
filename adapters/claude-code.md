@@ -18,7 +18,7 @@ there is one source and nothing to keep in sync:
 
 The three rules that touch every pull request are imported whole; a link in `AGENTS.md` is not
 an import. Open the others (`cloudflare.md`, `roadmap.md`, `new-project.md`, `review-lens.md`,
-`language.md`) before a task they cover.
+`language.md`, `design.md`) before a task they cover.
 
 Something that only concerns Claude Code may follow the imports, but prefer `AGENTS.md`: what
 is true for one agent is usually true for all.

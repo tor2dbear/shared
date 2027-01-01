@@ -42,6 +42,9 @@ Each line links to the full rule. When a short line and its file disagree, the f
    or an action; an npm major gets the review chain.
 8. **[Language](rules/language.md)** — code, interface, comments, commits and pull requests in
    English. Conversation with Torbjörn in Swedish.
+9. **[Design](rules/design.md)** — each project a system of its own in a shared language: tokens by
+   role (`--bg`, `--surface`, `--ink`, `--line`, `--accent`), a named type scale with a test against
+   loose sizes, light and dark, and the device rules every interface gets right.
 
 ## Precedence
 
