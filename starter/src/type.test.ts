@@ -7,13 +7,15 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const STEP = /^var\(\s*--[\w-]+\s*\)$/i;
-const ROOT = /^(html|:root)$/;
+// The root, qualified or not (html, :root, :root[data-theme="dark"], html.x), alone or in a list of roots.
+const ROOT_ONE = /^(html|:root)(\[[^\]]*\]|\.[\w-]+|:not\([^()]*\))*$/i;
+const isRoot = (selector: string) => selector.split(",").every((one) => ROOT_ONE.test(one.trim()));
 const SHORTHAND_OK = /^(inherit|initial|unset|revert|caption|icon|menu|message-box|small-caption|status-bar)$/i;
 
 function loose(property: string, value: string, selector: string): boolean {
   if (property === "font") return !SHORTHAND_OK.test(value);
   if (STEP.test(value) || /^inherit$/i.test(value)) return false;
-  return !(value === "100%" && ROOT.test(selector));
+  return !(value === "100%" && isRoot(selector));
 }
 
 // Declarations with the selector they stand under, nested blocks included, strings emptied and
@@ -97,6 +99,8 @@ describe("the type scale", () => {
       "p { font-size: calc(var(--t-body) * 1.2) }",
       "p { font-size: max(16px, var(--t-body)) }",
       "p { font-size: 100% }",
+      "html body { font-size: 100% }",
+      "html, p { font-size: 100% }",
       "h1 { font: 600 2rem/1.1 serif }",
       "p { font: 400 var(--t-body) / 1.6 var(--font-ui) }",
       "p { font: var(--size, calc(14px)) var(--font-ui) }",
@@ -116,6 +120,8 @@ describe("the type scale", () => {
       "button { font: inherit }",
       "small { font-size: inherit }",
       "html { font-size: 100% }",
+      "html, :root { font-size: 100% }",
+      ':root[data-theme="dark"] { font-size: 100% }',
       "p { font-variant: small-caps; font-weight: 600; font-family: var(--font-ui) }",
       ".card { font-size: var(--t-body); &:hover { font-size: var(--t-small); } }",
       'p::before { content: "}"; font-size: var(--t-small) }',
