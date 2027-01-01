@@ -9,12 +9,15 @@ import { describe, expect, it } from "vitest";
 const STEP = /^var\(--[\w-]+\)$/;
 const ROOT = /^(html|:root)$/;
 const SIZE_WORD = /^(xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|smaller|larger)$/i;
+// A length (not an angle like oblique's 10deg, not a weight like 400).
+const LENGTH = /^[+-]?(\d+\.?\d*|\.\d+)(px|rem|em|ex|rex|ch|rch|cap|rcap|ic|ric|lh|rlh|vw|vh|vi|vb|vmin|vmax|svw|svh|lvw|lvh|dvw|dvh|cqw|cqh|cqi|cqb|cqmin|cqmax|pt|pc|in|cm|mm|q|%)$/i;
+const isSize = (w: string) => LENGTH.test(w) || SIZE_WORD.test(w);
 
 // What in a declaration's value is a size that is not a step. A font-size is one value; in the font
 // shorthand every word is looked at (outside quoted family names), since which word is the size
-// cannot be told from names alone: a length, a size keyword, a var() with a fallback, or a function
-// over tokens is loose wherever it stands; a weight (400), a line-height after "/" and the family are
-// not sizes.
+// cannot be told from names alone: a length, a size keyword, a var() whose fallback is one, or a
+// function over tokens is loose wherever it stands; a weight (400, or var(--w, 400)), an angle
+// (oblique 10deg), a line-height after "/" and the family are not sizes.
 function looseIn(property: string, value: string, selector: string): boolean {
   if (property === "font-size") {
     if (STEP.test(value) || /^inherit$/i.test(value)) return false;
@@ -23,12 +26,12 @@ function looseIn(property: string, value: string, selector: string): boolean {
   if (/^(inherit|initial|unset|revert)$/i.test(value)) return false;
   const size = (value.replace(/"[^"]*"|'[^']*'/g, "").split("/")[0] ?? "");
   const words = size.match(/[\w-]+\((?:[^()]|\([^()]*\))*\)|\S+/g) ?? [];
-  return words.some((w) =>
-    /^(calc|min|max|clamp)\(/i.test(w) ||
-    (/^var\(/i.test(w) && !STEP.test(w)) ||
-    SIZE_WORD.test(w) ||
-    (/\d/.test(w) && !/^\d{3}$/.test(w) && !/^var\(/i.test(w))
-  );
+  return words.some((w) => {
+    if (/^(calc|min|max|clamp)\(/i.test(w)) return true;
+    const fallback = w.match(/^var\(--[\w-]+\s*,\s*(.*)\)$/i);
+    if (fallback) return isSize((fallback[1] ?? "").trim());
+    return isSize(w);
+  });
 }
 
 // Declarations with the selector they stand under, nested blocks included: a rule's own declarations
@@ -37,8 +40,21 @@ function declarations(css: string): { selector: string; text: string }[] {
   const out: { selector: string; text: string }[] = [];
   const stack = [{ selector: "", text: "" }];
   let buf = "";
+  let quote = "";
+  let escaped = false;
   for (const ch of css.replace(/\/\*[\s\S]*?\*\//g, "")) {
-    if (ch === "{") {
+    // A brace inside a string (content: "{") is text, not a block.
+    if (quote) {
+      buf += ch;
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      buf += ch;
+    } else if (ch === "{") {
       const top = stack[stack.length - 1]!;
       const cut = buf.lastIndexOf(";");
       top.text += buf.slice(0, cut + 1);
@@ -95,6 +111,8 @@ describe("the type scale", () => {
       "p { font: var(--weight) 14px / 1.5 var(--font-ui) }",
       "p { font: bold small var(--font-ui) }",
       ".card { font-size: 14px; &:hover { color: red; } }",
+      'p { font-size: 14px; content: "{"; }',
+      "p { font: var(--weight, 400) var(--size, 14px) var(--font-ui) }",
       "@media (min-width: 40rem) { p { font-size: 1.1rem } }",
     ];
     for (const css of loose) expect(looseSizes(css), css).toHaveLength(1);
@@ -112,6 +130,9 @@ describe("the type scale", () => {
       "p { font-variant: small-caps; font-weight: 600 }",
       "p { font: 600 var(--t-body) / 1.2 \"Iowan Old Style 2\", serif }",
       ".card { font-size: var(--t-body); &:hover { font-size: var(--t-small); } }",
+      "p { font: var(--weight, 400) var(--t-body) var(--font-ui) }",
+      "p { font: oblique 10deg var(--t-body) var(--font-ui) }",
+      'p::before { content: "}"; font-size: var(--t-small) }',
     ];
     for (const css of fine) expect(looseSizes(css), css).toEqual([]);
   });
