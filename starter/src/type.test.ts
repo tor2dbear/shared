@@ -8,28 +8,59 @@ import { describe, expect, it } from "vitest";
 
 const STEP = /^var\(--[\w-]+\)$/;
 const ROOT = /^(html|:root)$/;
+const SIZE_WORD = /^(xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|smaller|larger)$/i;
 
-function sizeOf(property: string, value: string): string {
-  if (property === "font-size") return value;
-  // The shorthand: the size is the last word before "/" or before the family.
-  const before = (value.split("/")[0] ?? "").trim();
-  if (/^(inherit|initial|unset|revert)$/i.test(before)) return before;
-  const words = before.match(/var\([^()]*(?:\([^()]*\))?[^()]*\)|\S+/g) ?? [];
-  return words.find((w) => /\d|^var\(/i.test(w) && !/^\d{3}$/.test(w)) ?? words[words.length - 1] ?? "";
+// What in a declaration's value is a size that is not a step. A font-size is one value; in the font
+// shorthand every word is looked at (outside quoted family names), since which word is the size
+// cannot be told from names alone: a length, a size keyword, a var() with a fallback, or a function
+// over tokens is loose wherever it stands; a weight (400), a line-height after "/" and the family are
+// not sizes.
+function looseIn(property: string, value: string, selector: string): boolean {
+  if (property === "font-size") {
+    if (STEP.test(value) || /^inherit$/i.test(value)) return false;
+    return !(value === "100%" && ROOT.test(selector));
+  }
+  if (/^(inherit|initial|unset|revert)$/i.test(value)) return false;
+  const size = (value.replace(/"[^"]*"|'[^']*'/g, "").split("/")[0] ?? "");
+  const words = size.match(/[\w-]+\((?:[^()]|\([^()]*\))*\)|\S+/g) ?? [];
+  return words.some((w) =>
+    /^(calc|min|max|clamp)\(/i.test(w) ||
+    (/^var\(/i.test(w) && !STEP.test(w)) ||
+    SIZE_WORD.test(w) ||
+    (/\d/.test(w) && !/^\d{3}$/.test(w) && !/^var\(/i.test(w))
+  );
+}
+
+// Declarations with the selector they stand under, nested blocks included: a rule's own declarations
+// are kept when it also holds a nested rule or an at-rule.
+function declarations(css: string): { selector: string; text: string }[] {
+  const out: { selector: string; text: string }[] = [];
+  const stack = [{ selector: "", text: "" }];
+  let buf = "";
+  for (const ch of css.replace(/\/\*[\s\S]*?\*\//g, "")) {
+    if (ch === "{") {
+      const top = stack[stack.length - 1]!;
+      const cut = buf.lastIndexOf(";");
+      top.text += buf.slice(0, cut + 1);
+      stack.push({ selector: buf.slice(cut + 1).trim(), text: "" });
+      buf = "";
+    } else if (ch === "}") {
+      const block = stack.pop();
+      if (block) out.push({ selector: block.selector, text: block.text + buf });
+      if (!stack.length) stack.push({ selector: "", text: "" });
+      buf = "";
+    } else buf += ch;
+  }
+  return out;
 }
 
 export function looseSizes(css: string): string[] {
   const found: string[] = [];
-  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const rule of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selector = (rule[1] ?? "").trim();
-    for (const d of (rule[2] ?? "").matchAll(/(?<![-\w])(font-size|font)\s*:\s*([^;]+)/gi)) {
+  for (const { selector, text } of declarations(css)) {
+    for (const d of text.matchAll(/(?<![-\w])(font-size|font)\s*:\s*([^;]+)/gi)) {
       const property = (d[1] ?? "").toLowerCase();
       const value = (d[2] ?? "").replace(/\s*!important\s*$/i, "").trim();
-      const size = sizeOf(property, value).trim();
-      if (STEP.test(size) || /^inherit$/i.test(size)) continue;
-      if (size === "100%" && ROOT.test(selector)) continue;
-      found.push(`${selector} { ${property}: ${value} }`);
+      if (looseIn(property, value, selector)) found.push(`${selector} { ${property}: ${value} }`);
     }
   }
   return found;
@@ -61,6 +92,10 @@ describe("the type scale", () => {
       "p { font-size: 100% }",
       "h1 { font: 600 2rem/1.1 serif }",
       "h1 { font: italic bold 12px/30px Georgia, serif }",
+      "p { font: var(--weight) 14px / 1.5 var(--font-ui) }",
+      "p { font: bold small var(--font-ui) }",
+      ".card { font-size: 14px; &:hover { color: red; } }",
+      "@media (min-width: 40rem) { p { font-size: 1.1rem } }",
     ];
     for (const css of loose) expect(looseSizes(css), css).toHaveLength(1);
   });
@@ -75,6 +110,8 @@ describe("the type scale", () => {
       "small { font-size: inherit }",
       "html { font-size: 100% }",
       "p { font-variant: small-caps; font-weight: 600 }",
+      "p { font: 600 var(--t-body) / 1.2 \"Iowan Old Style 2\", serif }",
+      ".card { font-size: var(--t-body); &:hover { font-size: var(--t-small); } }",
     ];
     for (const css of fine) expect(looseSizes(css), css).toEqual([]);
   });
