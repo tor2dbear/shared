@@ -16,15 +16,21 @@ function loose(property: string, value: string, selector: string): boolean {
   return !(value === "100%" && ROOT.test(selector));
 }
 
-// Declarations with the selector they stand under, nested blocks included, strings emptied: a brace
-// or a "font-size:" inside content: "…" is text, not CSS.
+// Declarations with the selector they stand under, nested blocks included, strings emptied and
+// comments dropped in one pass: a brace, a "font-size:" or a "/*" inside content: "…" is text.
 function declarations(css: string): { selector: string; text: string }[] {
   const out: { selector: string; text: string }[] = [];
   const stack = [{ selector: "", text: "" }];
   let buf = "";
   let quote = "";
   let escaped = false;
-  for (const ch of css.replace(/\/\*[\s\S]*?\*\//g, "")) {
+  for (let i = 0; i < css.length; i++) {
+    const ch = css[i]!;
+    if (!quote && ch === "/" && css[i + 1] === "*") {
+      const close = css.indexOf("*/", i + 2);
+      i = close < 0 ? css.length : close + 1;
+      continue;
+    }
     if (quote) {
       if (escaped) escaped = false;
       else if (ch === "\\") escaped = true;
@@ -95,6 +101,7 @@ describe("the type scale", () => {
       "p { font: var(--size, calc(14px)) var(--font-ui) }",
       ".card { font-size: 14px; &:hover { color: red; } }",
       'p { font-size: 14px; content: "{"; }',
+      'p::before { content: "/*"; font-size: 14px; } p::after { content: "*/"; }',
       "@media (min-width: 40rem) { p { font-size: 1.1rem } }",
     ];
     for (const css of loose) expect(looseSizes(css), css).toHaveLength(1);
@@ -111,6 +118,7 @@ describe("the type scale", () => {
       ".card { font-size: var(--t-body); &:hover { font-size: var(--t-small); } }",
       'p::before { content: "}"; font-size: var(--t-small) }',
       'p::before { content: "font-size: 14px"; font-size: var(--t-body); }',
+      "p { /* font-size: 14px */ font-size: var(--t-body) }",
     ];
     for (const css of fine) expect(looseSizes(css), css).toEqual([]);
   });
