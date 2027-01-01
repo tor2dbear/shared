@@ -39,8 +39,8 @@ behaviour that is hard to get right (a sheet, a toast) is not rebuilt: it comes 
   as a scale – and long-form reading may have a scale of its own, computed from a base size and a
   ratio.
 - **No loose size.** A `font-size` is a step of the scale – `var(--step)`, with no fallback – or
-  `inherit`; only the root may say `100%`, to keep the reader's own default. No number, no keyword
-  like `small`, no sum of a token. The `font` shorthand carries no size: size is always
+  `inherit`. No number, no keyword like `small`, no sum of a token. The root sets no size at all:
+  the browser's default already is the reader's own, which `rem` steps then follow. The `font` shorthand carries no size: size is always
   `font-size`, so the shorthand is kept to `font: inherit` (and the system-font keywords). The
   project has a test that reads its stylesheets and fails on anything else, because a habit is not
   a guard. Text sizes are not set in inline styles.

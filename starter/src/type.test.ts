@@ -1,5 +1,6 @@
 // Text sizes come from the type scale (tor2dbear/shared rules/design.md). A font-size is
-// var(--step) with no fallback, or inherit; only the root may say 100%. The font shorthand carries no
+// var(--step) with no fallback, or inherit – the root sets none, its default is the reader's. The font
+// shorthand carries no
 // size – it is inherit or a system-font keyword – since which of its words is the size cannot be told
 // reliably. Anything else is reported. Every stylesheet under src/ is read. A habit is not a guard.
 import { readdirSync, readFileSync } from "node:fs";
@@ -7,15 +8,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const STEP = /^var\(\s*--[\w-]+\s*\)$/i;
-// The root, qualified or not (html, :root, :root[data-theme="dark"], html.x), alone or in a list of roots.
-const ROOT_ONE = /^(html|:root)(\[[^\]]*\]|\.[\w-]+|:not\([^()]*\))*$/i;
-const isRoot = (selector: string) => selector.split(",").every((one) => ROOT_ONE.test(one.trim()));
 const SHORTHAND_OK = /^(inherit|initial|unset|revert|caption|icon|menu|message-box|small-caption|status-bar)$/i;
 
-function loose(property: string, value: string, selector: string): boolean {
+function loose(property: string, value: string): boolean {
   if (property === "font") return !SHORTHAND_OK.test(value);
-  if (STEP.test(value) || /^inherit$/i.test(value)) return false;
-  return !(value === "100%" && isRoot(selector));
+  return !(STEP.test(value) || /^inherit$/i.test(value));
 }
 
 // Declarations with the selector they stand under, nested blocks included, strings emptied and
@@ -67,7 +64,7 @@ export function looseSizes(css: string): string[] {
     for (const d of text.matchAll(/(?<![-\w])(font-size|font)\s*:\s*([^;]+)/gi)) {
       const property = (d[1] ?? "").toLowerCase();
       const value = (d[2] ?? "").replace(/\s*!important\s*$/i, "").trim();
-      if (loose(property, value, selector)) found.push(`${selector} { ${property}: ${value} }`);
+      if (loose(property, value)) found.push(`${selector} { ${property}: ${value} }`);
     }
   }
   return found;
@@ -99,8 +96,8 @@ describe("the type scale", () => {
       "p { font-size: calc(var(--t-body) * 1.2) }",
       "p { font-size: max(16px, var(--t-body)) }",
       "p { font-size: 100% }",
-      "html body { font-size: 100% }",
-      "html, p { font-size: 100% }",
+      "html { font-size: 100% }",
+      ":root { @supports (display: grid) { font-size: 62.5%; } }",
       "h1 { font: 600 2rem/1.1 serif }",
       "p { font: 400 var(--t-body) / 1.6 var(--font-ui) }",
       "p { font: var(--size, calc(14px)) var(--font-ui) }",
@@ -112,16 +109,13 @@ describe("the type scale", () => {
     for (const css of loose) expect(looseSizes(css), css).toHaveLength(1);
   });
 
-  it("leaves the steps, inherit, the root's 100%, the scale's own definitions and strings alone", () => {
+  it("leaves the steps, inherit, the scale's own definitions and strings alone", () => {
     const fine = [
       ":root { --t-body: 1rem; --t-display: clamp(2rem, 1.5rem + 2.5vw, 3.25rem) }",
       "p { font-size: var(--t-body) }",
       "p { font-size: var( --t-body ) }",
       "button { font: inherit }",
       "small { font-size: inherit }",
-      "html { font-size: 100% }",
-      "html, :root { font-size: 100% }",
-      ':root[data-theme="dark"] { font-size: 100% }',
       "p { font-variant: small-caps; font-weight: 600; font-family: var(--font-ui) }",
       ".card { font-size: var(--t-body); &:hover { font-size: var(--t-small); } }",
       'p::before { content: "}"; font-size: var(--t-small) }',
