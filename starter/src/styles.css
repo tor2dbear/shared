@@ -8,7 +8,7 @@
   --surface: #ffffff;
   --ink: #16150f;
   --ink-2: #6b6960;
-  --ink-3: #8a877d;
+  --ink-3: #75726a; /* the faintest that passes 4.5:1 on --bg and --surface */
   --line: #e3e0d8;
   --radius: 14px;
 
@@ -29,7 +29,7 @@
     --surface: #1b1a16;
     --ink: #f2f0ea;
     --ink-2: #9b978c;
-    --ink-3: #7d7a70;
+    --ink-3: #8a877d;
     --line: #2a2823;
   }
 }
